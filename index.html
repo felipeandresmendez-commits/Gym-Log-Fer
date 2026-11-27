@@ -224,7 +224,7 @@ svg text{font-family:var(--fb)}
 window.claude=window.claude||{use:async()=>null};
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 /* Aviso de versión nueva: compara esta versión con la publicada y ofrece actualizar sin cerrar la app */
-const APPV="gymfer-v12";
+const APPV="gymfer-v13";
 function updCheck(){try{fetch("sw.js",{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const CACHE = "([^"]+)"/);if(m&&m[1]!==APPV&&!$("updbar")){const d=document.createElement("button");d.id="updbar";d.setAttribute("data-a","appupd");d.style.cssText="position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:50;max-width:520px;margin:0 auto;border:0;border-radius:12px;padding:14px;background:var(--blu);color:#fff;font:700 16px var(--fb);box-shadow:0 8px 24px rgba(0,0,0,.35)";d.textContent="Hay una versión nueva · Toca para actualizar";document.body.appendChild(d)}}).catch(()=>{})}catch(e){}}
 function appUpd(){const d=$("updbar");if(d)d.textContent="Actualizando…";const done=()=>location.reload();
   fetch("./index.html",{cache:"reload"}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>caches.keys().then(ks=>Promise.all(ks.map(k=>caches.open(k).then(c=>Promise.all(["./","./index.html"].map(u=>c.put(u,new Response(b,{headers:{"Content-Type":"text/html; charset=utf-8"}}))))))))).then(()=>navigator.serviceWorker&&navigator.serviceWorker.getRegistration()).then(g=>g&&g.update()).catch(()=>{}).then(done,done)}
@@ -335,6 +335,19 @@ function regCustom(){
   S.cr.forEach(r=>{const k="u"+r.id;FOCUS[k]=r.items.filter(i=>EX[i]);FN[k]=esc(r.n);FS[k]=r.items.length+" ejercicios";SH[k]=esc(r.n.replace(/^Lunes\s+/i,"").slice(0,9))});
 }
 let syncTxt="",crewRef=null,crewCol=null,crew=[],U=null,pnames={},myId=null,ced=null,noteEx=null,moreEx=null,showSty=false;
+/* Confeti de celebración al terminar un entrenamiento (canvas temporal, sin librerías) */
+function confetti(){
+  try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=document.createElement("canvas"),x=c.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  c.width=W*dpr;c.height=H*dpr;c.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999";x.scale(dpr,dpr);document.body.appendChild(c);
+  const col=["#fc4c02","#ffd60a","#30d158","#0a84ff","#ff375f","#f2f2f7"],P=[];
+  [[0,H*.75,-1],[W,H*.75,1]].forEach(([ox,oy,s])=>{for(let i=0;i<90;i++){const a=(-60-Math.random()*35)*Math.PI/180,v=9+Math.random()*9;P.push({x:ox,y:oy,vx:-s*Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*6,h:4+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:col[i%col.length]})}});
+  const t0=performance.now();
+  (function f(t){const k=(t-t0)/1000;x.clearRect(0,0,W,H);x.globalAlpha=k>2.2?Math.max(0,1-(k-2.2)/.8):1;
+    P.forEach(p=>{p.vy+=.32;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,Math.abs(Math.cos(p.r*2))*p.h+1);x.restore()});
+    if(k<3)requestAnimationFrame(f);else c.remove()})(t0);
+  }catch(e){}
+}
 function toast(m){const t=$("toast");if(!t)return;t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>{t.style.display="none"},2600)}
 function mergeRemote(rd){
   if(!rd)return false;S.plan=S.plan||[];S.delp=S.delp||[];S.cardio=S.cardio||[];S.delc=S.delc||[];S.steps=S.steps||[];S.delst=S.delst||[];const sig=()=>[S.sessions.length,S.cr.length,S.cx.length,S.body.length,S.meas.length,S.plan.length,S.cardio.length,S.steps.map(x=>x.d+x.n+(x.u||0)).join("")].join();const before=sig();
@@ -815,7 +828,7 @@ function trFinish(early){
   if(early&&el<60000){trClose();toast("Trote descartado");return}
   let nid=Date.now();while((S.cardio||[]).some(c=>c.id===nid))nid++;const hard=TR.a.find(x=>x.c==="hard"),main=hard||TR.a.find(x=>x.c==="base")||TR.a[0],v=trVal(main),o={id:nid,d:iso(),m:"trot",i:TR.i,min:Math.max(1,Math.round(Math.min(el,trTot())/60000)),inc:v.inc,vel:v.vel,v:TR.k};
   S.cardio=S.cardio||[];S.cardio.push(o);persist();TR.done=true;TR.cid=o.id;TR.ps=TR.ps||Date.now();TR.ask=null;TR.msg=null;
-  clearInterval(trI);trBeep(1040,260,3);trVib([200,100,200,100,300]);trSave();trDraw(true);render();
+  clearInterval(trI);trBeep(1040,260,3);trVib([200,100,200,100,300]);trSave();trDraw(true);render();confetti();
 }
 function trClose(){clearInterval(trI);TR=null;trSave();if(!act())unlock();const e=$("trot");if(e){e.className="";e.innerHTML=""}render()}
 function trEnsure(){let e=$("trot");if(!e){e=document.createElement("div");e.id="trot";e.setAttribute("role","dialog");e.setAttribute("aria-label","Trote guiado");document.body.appendChild(e)}return e}
@@ -2142,7 +2155,7 @@ function clickH(e){
       else if(be>r.e*1.005)pr.push(EX[it.ex].n+": 1RM estimado "+Math.round(be)+" kg (antes "+Math.round(r.e)+")")});
     const mn=Math.round((Date.now()-ss.id)/60000);
     sumv={n:done.reduce((t,it)=>t+it.sets.length,0),v:done.reduce((t,it)=>t+it.sets.reduce((u,q)=>u+q.w*q.r,0),0),min:mn>0&&mn<300?mn:0,pr,tv:trotFor(done,title(ss)),t:title(ss)+" · "+fd(ss.d)};
-    ss.fin=true;ss.u=Date.now();ss.items=done.map(it=>({ex:it.ex,sets:it.sets}));persist();pick=null;view=1;moreEx=null;noteEx=null;showSty=false;$("rb").style.display="none";clearInterval(rI);unlock();render();window.scrollTo(0,0);
+    ss.fin=true;ss.u=Date.now();ss.items=done.map(it=>({ex:it.ex,sets:it.sets}));persist();pick=null;view=1;moreEx=null;noteEx=null;showSty=false;$("rb").style.display="none";clearInterval(rI);unlock();render();window.scrollTo(0,0);confetti();
   }
   else if(a==="cancel"){if(cf==="cancel"){cf=null;S.del.push(ss.id);S.sessions=S.sessions.filter(x=>x!==ss);persist();pick=null;moreEx=null;noteEx=null;unlock();clearInterval(rI);$("rb").style.display="none";render();window.scrollTo(0,0);toast("Sesión descartada")}else{cf="cancel";render();toast("Toca otra vez para descartar")}}
   else if(a==="impo"){imp={t:"",err:"",mode:b.dataset.k||(cs>iso()?"plan":"done")};render();setTimeout(()=>{const x=$("impt");if(x)x.focus()},0)}
