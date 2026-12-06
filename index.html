@@ -28,6 +28,14 @@ input{caret-color:var(--red)}
 main{max-width:560px;margin:0 auto;padding:6px 16px 230px}
 :root[data-theme=claro]{--bg:#F4F4F0;--rais:#E9E9E3;--rais2:#DEDED7;--tx:#121212;--mut:#5c5c57;--bd:#D2D2CB;--ln:#9b9b94;--ln2:#B4B4AD;--on:#F4F4F0;--onm:#b9b9b4;--navbg:#FFFFFF;--navglass:rgba(255,255,255,.66);--navon:rgba(0,0,0,.09);--red:#D61F26;--yel:#8A6A00;--warnt:#6b5200;--grn:#1C7C41;--blu:#2A63C4;color-scheme:light}
 :root[data-theme=rosado]{--bg:#FDEBF1;--rais:#F8D9E5;--rais2:#F2C6D8;--tx:#2A1120;--mut:#7A4A60;--bd:#EBC3D3;--ln:#C48AA5;--ln2:#D8A7BD;--on:#FDEBF1;--onm:#d9a7bd;--navbg:#FFF5F8;--navglass:rgba(255,245,248,.68);--navon:rgba(200,31,104,.13);--red:#C81F68;--yel:#8A6A00;--warnt:#6b5200;--grn:#1C7C41;--blu:#2A63C4;color-scheme:light}
+:root[data-theme=navidad]{--bg:#0F2A1F;--rais:#163628;--rais2:#1D4232;--tx:#F6F1E7;--mut:#A3B8A8;--bd:#24493A;--ln:#4A7563;--ln2:#36604F;--on:#0F2A1F;--onm:#4A7563;--navbg:#0A1F16;--navglass:rgba(12,36,26,.66);--navon:rgba(255,255,255,.14);--red:#E2272B;--blu:#5B95F0;--yel:#E8C35A;--warnt:#f3dd84;--grn:#5CCB86;color-scheme:dark}
+/* Navidad: nieve suave detrás del contenido (solo transform, sin repintar) */
+:root[data-theme=navidad] body{background:transparent}
+:root[data-theme=navidad] body::before,:root[data-theme=navidad] body::after{content:"";position:fixed;left:0;right:0;top:-320px;height:calc(100% + 640px);pointer-events:none;z-index:-1;will-change:transform}
+:root[data-theme=navidad] body::before{background-image:radial-gradient(circle at 12% 18%,rgba(246,241,231,.55) 0 1.5px,transparent 2.3px),radial-gradient(circle at 63% 47%,rgba(246,241,231,.4) 0 1.2px,transparent 2px),radial-gradient(circle at 38% 82%,rgba(246,241,231,.5) 0 1.4px,transparent 2.2px);background-size:240px 240px;animation:snowA 26s linear infinite}
+:root[data-theme=navidad] body::after{background-image:radial-gradient(circle at 80% 10%,rgba(246,241,231,.3) 0 2.2px,transparent 3px),radial-gradient(circle at 25% 60%,rgba(246,241,231,.25) 0 2.6px,transparent 3.4px);background-size:320px 320px;animation:snowB 44s linear infinite}
+@keyframes snowA{to{transform:translateY(240px)}}@keyframes snowB{to{transform:translateY(320px)}}
+@media (prefers-reduced-motion:reduce){:root[data-theme=navidad] body::before,:root[data-theme=navidad] body::after{animation:none}}
 .vin{animation:vin .26s var(--ease)}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .lt{font:800 40px/1 var(--fd);text-transform:uppercase;letter-spacing:-.005em;margin:16px 0 14px}
@@ -152,7 +160,7 @@ svg text{font-family:var(--fb)}
 .lib-row img{width:92px;height:64px;object-fit:cover;border-radius:6px;background:var(--rais)}
 .lib-row b{display:block;font:800 21px/1.1 var(--fd);text-transform:uppercase}
 .lib-row span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
-.th2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 16px}
+.th2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 16px}
 .th2 button{min-height:64px;border:0;border-radius:8px;background:none;box-shadow:inset 0 0 0 1.5px var(--ln);color:var(--tx);font:700 17px var(--fd);text-transform:uppercase;letter-spacing:.06em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .th2 button.on{box-shadow:inset 0 0 0 2.5px var(--tx)}
 .th2 i{width:30px;height:14px;border-radius:3px;display:block;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
@@ -224,7 +232,7 @@ svg text{font-family:var(--fb)}
 window.claude=window.claude||{use:async()=>null};
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 /* Aviso de versión nueva: compara esta versión con la publicada y ofrece actualizar sin cerrar la app */
-const APPV="gymfer-v13";
+const APPV="gymfer-v14";
 function updCheck(){try{fetch("sw.js",{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const CACHE = "([^"]+)"/);if(m&&m[1]!==APPV&&!$("updbar")){const d=document.createElement("button");d.id="updbar";d.setAttribute("data-a","appupd");d.style.cssText="position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:50;max-width:520px;margin:0 auto;border:0;border-radius:12px;padding:14px;background:var(--blu);color:#fff;font:700 16px var(--fb);box-shadow:0 8px 24px rgba(0,0,0,.35)";d.textContent="Hay una versión nueva · Toca para actualizar";document.body.appendChild(d)}}).catch(()=>{})}catch(e){}}
 function appUpd(){const d=$("updbar");if(d)d.textContent="Actualizando…";const done=()=>location.reload();
   fetch("./index.html",{cache:"reload"}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>caches.keys().then(ks=>Promise.all(ks.map(k=>caches.open(k).then(c=>Promise.all(["./","./index.html"].map(u=>c.put(u,new Response(b,{headers:{"Content-Type":"text/html; charset=utf-8"}}))))))))).then(()=>navigator.serviceWorker&&navigator.serviceWorker.getRegistration()).then(g=>g&&g.update()).catch(()=>{}).then(done,done)}
@@ -340,7 +348,7 @@ function confetti(){
   try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const c=document.createElement("canvas"),x=c.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
   c.width=W*dpr;c.height=H*dpr;c.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999";x.scale(dpr,dpr);document.body.appendChild(c);
-  const col=["#fc4c02","#ffd60a","#30d158","#0a84ff","#ff375f","#f2f2f7"],P=[];
+  const col=curTheme()==="navidad"?["#E2272B","#2DB45E","#E8C35A","#F6F1E7","#B81C22","#1B7A45"]:["#fc4c02","#ffd60a","#30d158","#0a84ff","#ff375f","#f2f2f7"],P=[];
   [[0,H*.75,-1],[W,H*.75,1]].forEach(([ox,oy,s])=>{for(let i=0;i<90;i++){const a=(-60-Math.random()*35)*Math.PI/180,v=9+Math.random()*9;P.push({x:ox,y:oy,vx:-s*Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*6,h:4+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:col[i%col.length]})}});
   const t0=performance.now();
   (function f(t){const k=(t-t0)/1000;x.clearRect(0,0,W,H);x.globalAlpha=k>2.2?Math.max(0,1-(k-2.2)/.8):1;
@@ -643,7 +651,7 @@ function tourVis(i){
 }
 let tourI=-1;
 function openTour(i){tourI=i;cfgOpen=false;const t=TOUR[i],last=i===TOUR.length-1;$("shc").innerHTML='<div class="eh" style="align-items:center"><div class="tour-n">Guía · '+(i+1)+' de '+TOUR.length+'</div><button class="tc" data-a="close">Saltar</button></div><div class="tour-d">'+TOUR.map((_,k)=>'<i class="'+(k<=i?"on":"")+'"></i>').join("")+'</div><div class="tour-v" aria-hidden="true">'+tourVis(i)+'</div><div class="en" style="font-size:30px">'+t[0]+'</div><div class="tour-p">'+t[1]+'</div><div class="row">'+(i>0?'<button class="btn g" data-a="tp">Atrás</button>':'')+'<button class="btn" data-a="'+(last?"close":"tn")+'">'+(last?"Listo":"Siguiente")+'</button></div>';tech=null;cancelAnimationFrame(raf);$("sh").style.display="flex"}
-const THEMES=[["oscuro","Oscuro","#121212"],["rosado","Rosado","#FDEBF1"],["claro","Claro","#F4F4F0"]];
+const THEMES=[["oscuro","Oscuro","#121212"],["rosado","Rosado","#FDEBF1"],["claro","Claro","#F4F4F0"],["navidad","Navidad","#0F2A1F"]];
 function setTheme(k){try{localStorage.setItem("gymFerTheme",k)}catch(e){}document.documentElement.setAttribute("data-theme",k);const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(THEMES.find(x=>x[0]===k)||THEMES[0])[2]}
 function curTheme(){return document.documentElement.getAttribute("data-theme")||"oscuro"}
 function bkRem(){if(!S.sessions.some(q=>q.fin))return"";if(!S.lastBk){S.lastBk=iso();try{localStorage.setItem("gym_fer",JSON.stringify(S))}catch(e){}return""}const n=dd(iso(),S.lastBk);return n>=14?'<div class="warn">Hace '+n+' días que no guardas una copia de tus datos. Si cambias de teléfono o borras la app, los perderías.<button class="btn g sm" style="margin-top:8px" data-a="bkexp">Guardar copia ahora</button></div>':""}
